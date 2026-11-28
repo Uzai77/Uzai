@@ -470,6 +470,16 @@ func _rueckmeldung7() -> void:
 			"Medienwiedergabe: nur wenn sie Musik spielt, nicht bei Videos")
 	check(Music.is_music_app("vlc.exe", Music.PT_MUSIC) and not Music.is_music_app("vlc.exe", Music.PT_VIDEO), "VLC: Musik ja, Video nein")
 	check(Music.is_music_app("Spotify.exe", Music.PT_VIDEO), "Video-Podcast in Spotify ist trotzdem Spotify")
+	var cn := ["cloudmusic.exe", "C:\\Program Files\\Netease\\CloudMusic\\cloudmusic.exe", "QQMusic.exe", "KuGou.exe", "kwmusic.exe", "SodaMusic.exe", "MiguMusic.exe"]
+	var cn_ok := true
+	for a in cn:
+		if not Music.is_music_app(a, Music.PT_MUSIC):
+			cn_ok = false
+			print("    nicht erkannt: ", a)
+	check(cn_ok, "chinesische Musik-Apps (网易云音乐, QQ音乐, 酷狗, 酷我, 汽水, 咪咕) zählen")
+	check(Music.app_name("C:\\Program Files\\Netease\\CloudMusic\\cloudmusic.exe") == "网易云音乐"
+			and Music.app_name("QQMusic.exe") == "QQ音乐" and Music.app_name("KuGou.exe") == "酷狗音乐",
+			"ihr Name steht lesbar da")
 	print("Welche Sitzung")
 	var chrome := { "app": "Chrome", "playing": true, "type": Music.PT_VIDEO }
 	var spot := { "app": "Spotify.exe", "playing": false, "type": Music.PT_MUSIC }

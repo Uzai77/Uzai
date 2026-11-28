@@ -1297,10 +1297,12 @@ func _poll_windows() -> void:
 # als „Läuft gerade“ da und die Medientasten schalteten es.
 
 ## Musik-Apps (Teil der App-Kennung von Windows, klein geschrieben): Spotify (Programm und
-## Store-App), Musik-Player für eigene Dateien und reine Musik-Dienste mit eigener App.
+## Store-App), Musik-Player für eigene Dateien und reine Musik-Dienste mit eigener App – auch die
+## in China üblichen (NetEase Cloud Music, QQ Music, Kugou, Kuwo, Migu, Soda).
 const MUSIC_APPS := ["spotify", "foobar2000", "musicbee", "aimp", "winamp", "wacup", "mediamonkey",
 	"dopamine", "strawberry", "clementine", "itunes", "applemusic", "apple music", "cider", "tidal",
-	"deezer", "amazon music", "amazonmusic", "qobuz", "plexamp", "audirvana", "roon", "musique"]
+	"deezer", "amazon music", "amazonmusic", "qobuz", "plexamp", "audirvana", "roon", "musique",
+	"cloudmusic", "netease", "qqmusic", "kugou", "kuwo", "kwmusic", "sodamusic", "migu"]
 ## Player für Musik und Video: nur, solange Windows die Sitzung als Musik meldet (nicht bei Videos).
 const MUSIC_IF_AUDIO := ["zunemusic", "wmplayer", "vlc", "mediaplayer"]
 ## Nie Musik im Sinne von Uzai, auch wenn ein Name oben passt: Browser (auch Web-Apps, die als
@@ -1378,7 +1380,9 @@ static func app_name(aumid: String) -> String:
 			["tidal", "Tidal"], ["deezer", "Deezer"], ["amazon", "Amazon Music"], ["vlc", "VLC"], ["foobar", "foobar2000"], ["zune", "Windows Media Player"],
 			["mediaplayer", "Windows Media Player"],
 			["wmplayer", "Windows Media Player"], ["musicbee", "MusicBee"], ["aimp", "AIMP"], ["winamp", "Winamp"], ["wacup", "WACUP"], ["mediamonkey", "MediaMonkey"],
-				["dopamine", "Dopamine"], ["qobuz", "Qobuz"], ["plexamp", "Plexamp"], ["audirvana", "Audirvana"], ["cider", "Cider"]]:
+				["dopamine", "Dopamine"], ["qobuz", "Qobuz"], ["plexamp", "Plexamp"], ["audirvana", "Audirvana"], ["cider", "Cider"],
+				["cloudmusic", "网易云音乐"], ["netease", "网易云音乐"], ["qqmusic", "QQ音乐"], ["kugou", "酷狗音乐"],
+				["kuwo", "酷我音乐"], ["sodamusic", "汽水音乐"], ["migu", "咪咕音乐"]]:
 		if a.contains(k[0]):
 			return k[1]
 	return aumid.get_file().get_basename() if aumid != "" else "Windows"
@@ -2324,3 +2328,4 @@ static func _diag_ok(name: String, r: Dictionary) -> String:
 			var a: Variant = d.get("artists")
 			return "%d" % Fremd.zahl((a as Dictionary).get("total")) if a is Dictionary and (a as Dictionary).get("total") != null else "ok"
 	return "ok"
+
