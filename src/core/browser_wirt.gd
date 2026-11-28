@@ -278,7 +278,10 @@ func _prozess(exe: String, args: PackedStringArray) -> void:
 
 
 static func _sprache() -> String:
-	return "de-DE" if TranslationServer.get_locale().begins_with("de") else "en-US"
+	var l := TranslationServer.get_locale()
+	if l.begins_with("de"):
+		return "de-DE"
+	return "zh-CN" if l.begins_with("zh") else "en-US"
 
 
 ## Profil des Browsers: je Uzai-Profil ein eigenes, getrenntes Browser-Profil (Kennung nach festem Muster).

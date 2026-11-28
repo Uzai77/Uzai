@@ -78,6 +78,7 @@ const LANG_ALIASES := {
 	"de": ["de", "ger", "deu", "german", "deutsch"], "en": ["en", "eng", "english"], "fr": ["fr", "fre", "fra", "french"],
 	"es": ["es", "spa", "spanish"], "it": ["it", "ita", "italian"], "nl": ["nl", "dut", "nld", "dutch"],
 	"pl": ["pl", "pol", "polish"], "pt": ["pt", "por", "pob", "portuguese"], "tr": ["tr", "tur", "turkish"],
+	"zh": ["zh", "chi", "zho", "chinese", "simplified chinese", "简体中文", "中文"],
 }
 
 var demo := false

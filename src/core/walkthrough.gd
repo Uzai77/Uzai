@@ -5,13 +5,13 @@ extends RefCounted
 ## Hier die Regeln ohne Oberfläche: Suchbegriff je Spiel und Sprache, gemerkte Suchwörter je Spiel
 ## (lokal in youtube.json, Feld „help“). Oberfläche: src/ui/layers/walkthrough_sheet.gd.
 
-## Themen: [Kennung, Name, Symbol, Zusatz Deutsch, Zusatz Englisch].
+## Themen: [Kennung, Name, Symbol, Zusatz Deutsch, Zusatz Englisch, Zusatz Chinesisch].
 const TOPICS := [
-	["komplett", "Komplettlösung", "list", "Komplettlösung deutsch", "full walkthrough"],
-	["bosse", "Bosse", "bolt", "alle Bosse Guide deutsch", "all bosses guide"],
-	["sammeln", "Sammelobjekte", "star", "alle Sammelobjekte Fundorte deutsch", "all collectibles locations"],
-	["erfolge", "Erfolge und Trophäen", "trophy", "Erfolge Trophäen Guide deutsch", "achievement trophy guide"],
-	["tipps", "Tipps für den Anfang", "info", "Tipps Tricks Anfänger deutsch", "beginner tips and tricks"],
+	["komplett", "Komplettlösung", "list", "Komplettlösung deutsch", "full walkthrough", "全流程攻略"],
+	["bosse", "Bosse", "bolt", "alle Bosse Guide deutsch", "all bosses guide", "所有 Boss 攻略"],
+	["sammeln", "Sammelobjekte", "star", "alle Sammelobjekte Fundorte deutsch", "all collectibles locations", "全收集位置"],
+	["erfolge", "Erfolge und Trophäen", "trophy", "Erfolge Trophäen Guide deutsch", "achievement trophy guide", "成就 奖杯 攻略"],
+	["tipps", "Tipps für den Anfang", "info", "Tipps Tricks Anfänger deutsch", "beginner tips and tricks", "新手技巧"],
 ]
 const TERMS_MAX := 6           ## gemerkte Suchwörter je Spiel
 const GAMES_MAX := 60          ## so viele Spiele merkt sich Uzai, die ältesten fallen raus
@@ -19,7 +19,7 @@ const TERM_MAX := 60           ## Zeichen je Suchwort
 const TITLE_MAX := 80
 const RESULTS_MAX := 20
 ## Wörter, an denen man sieht, dass schon nach einer Lösung gefragt ist (dann nichts anhängen).
-const HELP_WORDS := ["guide", "lösung", "loesung", "walkthrough", "tipps", "tips", "tutorial", "how to", "fundort"]
+const HELP_WORDS := ["guide", "lösung", "loesung", "walkthrough", "tipps", "tips", "tutorial", "how to", "fundort", "攻略", "流程", "打法"]
 const GERMAN_WORDS := ["deutsch", "german"]
 
 
@@ -50,14 +50,17 @@ static func _squeeze(s: String) -> String:
 	return " ".join(out)
 
 
-## Sprache der Suche: Uzais Sprache, Deutsch oder sonst Englisch.
+## Sprache der Suche: Uzais Sprache, Deutsch, Chinesisch oder sonst Englisch.
 static func lang_now() -> String:
-	return "de" if TranslationServer.get_locale().left(2) == "de" else "en"
+	var l := TranslationServer.get_locale().left(2)
+	if l == "de":
+		return "de"
+	return "zh" if l == "zh" else "en"
 
 
 ## Suchbegriff für YouTube: Spielname plus Thema (TOPICS) oder eigenes Suchwort. Deutsch hängt
-## „deutsch“ an (sonst kommen fast nur englische Videos), ein Suchwort ohne Hinweis auf eine Lösung
-## bekommt „Guide“. "" ohne Spielnamen.
+## „deutsch“ an (sonst kommen fast nur englische Videos), Chinesisch „攻略“, ein Suchwort ohne
+## Hinweis auf eine Lösung bekommt „Guide“ (Chinesisch „攻略“). "" ohne Spielnamen.
 static func query(title: String, topic: String, term: String, lang: String) -> String:
 	var base := clean_title(title)
 	if base == "":
@@ -68,12 +71,12 @@ static func query(title: String, topic: String, term: String, lang: String) -> S
 		var low := t.to_lower()
 		extra = t
 		if not HELP_WORDS.any(func(w: String) -> bool: return low.contains(w)):
-			extra += " Guide" if lang == "de" else " guide"
+			extra += " Guide" if lang == "de" else (" 攻略" if lang == "zh" else " guide")
 		if lang == "de" and not GERMAN_WORDS.any(func(w: String) -> bool: return low.contains(w)):
 			extra += " deutsch"
 	else:
 		var tp := topic_of(topic)
-		extra = str(tp[3] if lang == "de" else tp[4])
+		extra = str(tp[3] if lang == "de" else (tp[5] if lang == "zh" else tp[4]))
 	return ("%s %s" % [base, extra]).left(160)
 
 
