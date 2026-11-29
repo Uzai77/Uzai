@@ -26,6 +26,7 @@ const MPV_RELEASES := "https://api.github.com/repos/shinchiro/mpv-winbuild-cmake
 const SEVENZ_RELEASES := "https://api.github.com/repos/ip7z/7zip/releases/latest"
 const PlayerLog := preload("res://src/core/player_log.gd")
 const Fremd := preload("res://src/core/fremd.gd")
+const Bili := preload("res://src/core/bilibili.gd")
 
 const SB_CATEGORIES := [
 	["sponsor", "Sponsoren"], ["selfpromo", "Eigenwerbung"], ["interaction", "Abo-Erinnerungen"],
@@ -71,6 +72,7 @@ func _ready() -> void:
 	_save_timer.wait_time = 1.0
 	_save_timer.timeout.connect(save)
 	add_child(_save_timer)
+	_pfad_ergaenzen()
 	if "--demo" in OS.get_cmdline_user_args():
 		_load_demo()
 		return
@@ -157,6 +159,10 @@ func _dirty() -> void:
 # --- Werkzeuge: yt-dlp, Deno, mpv ---------------------------------------------------------
 
 func tools_dir() -> String:
+	# Mitgelieferte Werkzeuge neben der exe (portable Fassung) gehen vor.
+	var neben := OS.get_executable_path().get_base_dir().path_join("tools")
+	if FileAccess.file_exists(neben.path_join("yt-dlp.exe")) or FileAccess.file_exists(neben.path_join("mpv/mpv.exe")):
+		return neben
 	return Config.path("tools")
 
 
@@ -645,6 +651,11 @@ static func from_api(it: Dictionary) -> Dictionary:
 
 # --- Suche und Kanäle ------------------------------------------------------------------------
 
+## Quelle der Videosuche: „youtube“ oder „bilibili“ (Einstellungen → Medien → Videoquelle).
+func quelle() -> String:
+	return str(Config.get_value("youtube.source", "youtube"))
+
+
 ## remember: in „Zuletzt gesucht“ der Videos aufnehmen (nicht bei Suchen, die Uzai selbst baut).
 func search(q: String, remember := true) -> Array:
 	q = q.strip_edges()
@@ -659,6 +670,10 @@ func search(q: String, remember := true) -> Array:
 	if demo:
 		var all: Array = feed + trending
 		return all.filter(func(v): return str(v.title).to_lower().contains(q.to_lower()) or str(v.channel).to_lower().contains(q.to_lower()))
+	if quelle() == "bilibili":
+		var liste := await Bili.suche(q)
+		error = "" if not liste.is_empty() else "Bilibili lieferte keine Treffer (Netz?)."
+		return liste
 	if not has_ytdlp():
 		error = "yt-dlp fehlt. Unter Videos → Für dich „Jetzt einrichten“ wählen."
 		return []
@@ -699,6 +714,8 @@ func search_live(q: String) -> Array:
 ## Suche und bis zu live_max Livestreams dazu, beide gleichzeitig: {"videos": […], "live": […]}. Was live gezeigt
 ## wird, fehlt unter den Videos (sonst stünde es zweimal da).
 func search_mit_live(q: String, live_max := LIVE_SUCHE_MAX) -> Dictionary:
+	if quelle() == "bilibili":
+		return { "videos": await search(q), "live": [] }
 	var box := { "done": false, "list": [] }
 	_live_in(q, box)
 	var videos: Array = await search(q)
@@ -1126,6 +1143,17 @@ func _shorts_one_arbeit(url: String, into: Array, box: Dictionary) -> void:
 
 const BROWSERS := [["", "Aus (eigene Mischung)"], ["firefox", "Firefox"], ["edge", "Edge"], ["chrome", "Chrome"], ["brave", "Brave"], ["opera", "Opera"],
 		["datei", "cookies.txt-Datei"]]
+
+
+## Die Werkzeuge im Ordner „tools“ in den PATH legen: yt-dlp findet so das mitgelieferte ffmpeg.
+func _pfad_ergaenzen() -> void:
+	var d := tools_dir()
+	if not DirAccess.dir_exists_absolute(d):
+		return
+	var p := OS.get_environment("PATH")
+	if p.contains(d):
+		return
+	OS.set_environment("PATH", d + ";" + p)
 
 
 func cookie_args() -> PackedStringArray:
