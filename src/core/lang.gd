@@ -24,7 +24,7 @@ extends Translation
 const Fremd := preload("res://src/core/fremd.gd")
 
 const DIR := "res://i18n"
-const LANGS := [["de", "Deutsch"], ["en", "English"]]
+const LANGS := [["de", "Deutsch"], ["en", "English"], ["nl", "Nederlands"]]
 const CACHE_MAX := 6000
 ## Wie fremde Dienste die eingestellte Sprache nennen. Inhalte (Shop-Texte, Erfolge, Filmangaben,
 ## Spotify-Mixe) kommen so in derselben Sprache wie die Oberfläche. Das Land für Preise und Angebote
@@ -33,6 +33,7 @@ const CACHE_MAX := 6000
 const API := {
 	"de": { "steam": "german", "tmdb": "de-DE", "spotify": "de_DE", "epic": "de", "accept": "de,en;q=0.8", "names": ["deutsch", "german"] },
 	"en": { "steam": "english", "tmdb": "en-US", "spotify": "en_US", "epic": "en-US", "accept": "en,de;q=0.5", "names": ["english", "englisch"] },
+	"nl": { "steam": "dutch", "tmdb": "nl-NL", "spotify": "nl_NL", "epic": "nl", "accept": "nl,en;q=0.8", "names": ["dutch", "nederlands", "netherlands"] },
 }
 ## Länder, die die Einstellung „Land“ anbietet (Einstellungen › System): [Kennung, Name]. Jede andere
 ## Kennung aus zwei Buchstaben gilt ebenfalls (von Hand in der Einstellungsdatei).
@@ -40,7 +41,7 @@ const LAENDER := [["DE", "Deutschland"], ["AT", "Österreich"], ["CH", "Schweiz"
 	["CA", "Kanada"], ["AU", "Australien"], ["FR", "Frankreich"], ["ES", "Spanien"], ["IT", "Italien"], ["NL", "Niederlande"],
 	["PL", "Polen"]]
 ## Währung je Land (wo sie nicht Euro ist) und ihr Zeichen; unbekannte Währungen stehen mit ihrem Kürzel da.
-const WAEHRUNG := { "US": "USD", "GB": "GBP", "CH": "CHF", "CA": "CAD", "AU": "AUD", "PL": "PLN" }
+const WAEHRUNG := { "US": "USD", "GB": "GBP", "CH": "CHF", "CA": "CAD", "AU": "AUD", "PL": "PLN", "NL": "EUR" }
 const WAEHRUNG_ZEICHEN := { "EUR": "€", "USD": "$", "GBP": "£", "CAD": "CA$", "AUD": "A$", "PLN": "zł" }
 ## Zeitzone je Land für Dienste, die eine nennen wollen (Hauptstadt bzw. größte Zone).
 const ZEITZONE := { "DE": "Europe/Berlin", "AT": "Europe/Vienna", "CH": "Europe/Zurich", "US": "America/New_York", "GB": "Europe/London",
@@ -158,6 +159,8 @@ static func land_fuer(wahl: String, sprache: String, system: String) -> String:
 	if sprache.left(2) == "de":
 		return sys if sys in ["AT", "CH"] else "DE"
 	return sys if sys != "" else "US"
+	if sprache.left(2) == "nl":
+		return "NL"
 
 
 ## Das Land in einer Sprachkennung: „de_AT“, „en-GB“, „zh_Hans_CN“, „de_DE.UTF-8“ → „AT“, „GB“,
@@ -302,7 +305,7 @@ func _part(g: String, depth: int) -> String:
 	return p if p != null else g
 
 
-func _match(s: String, depth: int, lists: Array, full: bool) -> Variant:
+func _match(s: String, deth: int, lists: Array, full: bool) -> Variant:
 	for list in lists:
 		for p in list:
 			var m: RegExMatch = (p[0] as RegEx).search(s)
