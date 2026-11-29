@@ -843,20 +843,25 @@ static func parse_range(header: String, size: int) -> Array:
 
 ## Seite fürs Handy: Vorschau, „Herunterladen“, dann über das Teilen-Menü des Handys weiter.
 ## items: { name, url, kind (clip|shot), size }
+const HINWEIS_A := "Herunterladen, dann in der Fotos- oder Dateien-App über „Teilen“ an Discord, "
+const HINWEIS_B := "WhatsApp, Steam & Co. schicken. Der Link gilt nur im Heimnetz und läuft nach 30 Minuten ab."
+const HINWEIS := HINWEIS_A + HINWEIS_B
 static func share_page(items: Array) -> String:
 	var rows := ""
 	for it in items:
 		var n := _esc(str(it.get("name", "")))
 		var u := _esc(str(it.get("url", "")))
 		var media := ("<video src='%s' controls playsinline preload='metadata'></video>" % u) if str(it.get("kind", "")) == "clip" else ("<img src='%s' alt=''>" % u)
-		rows += "<div class='it'>%s<p class='n'>%s<span>%s</span></p><a class='dl' href='%s?dl=1' download='%s'>Herunterladen</a></div>" % [media, n,
-				_esc(size_text(int(it.get("size", 0)))), u, n]
-	return """<!doctype html><html lang='de'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Uzai · Aufnahmen</title>
+		rows += "<div class='it'>%s<p class='n'>%s<span>%s</span></p><a class='dl' href='%s?dl=1' download='%s'>%s</a></div>" % [media, n,
+				_esc(size_text(int(it.get("size", 0)))), u, n, _esc(str(TranslationServer.translate("Herunterladen")))]
+	var lang := TranslationServer.get_locale().left(2).validate_filename()
+	var titel := _esc("Uzai · " + str(TranslationServer.translate("Aufnahmen")))
+	return """<!doctype html><html lang='%s'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>%s</title>
 <style>body{margin:0;background:#110e0c;color:#f7efe7;font:17px/1.45 system-ui,sans-serif;padding:28px 20px}h1{font-size:28px;margin:0 0 6px;font-weight:900}h1 b{color:#ff8a57}
 .hint{color:#bcaa9b;font-size:15px;margin:0 0 20px}.it{margin:0 0 28px}video,img{width:100%%;border-radius:14px;background:#000;display:block}
 .n{margin:10px 2px;font-weight:700}.n span{display:block;font-weight:400;color:#806f63;font-size:14px}
 .dl{display:block;text-align:center;padding:16px;border-radius:12px;background:#f7efe7;color:#110e0c;font-weight:800;text-decoration:none}</style></head>
-<body><h1>uzai<b>.</b></h1><p class='hint'>Herunterladen, dann in der Fotos- oder Dateien-App über „Teilen“ an Discord, WhatsApp, Steam & Co. schicken. Der Link gilt nur im Heimnetz und läuft nach 30 Minuten ab.</p>%s</body></html>""" % rows
+<body><h1>uzai<b>.</b></h1><p class='hint'>%s</p>%s</body></html>""" % [lang, titel, _esc(str(TranslationServer.translate(HINWEIS))), rows]
 
 
 static func _esc(s: String) -> String:

@@ -10,7 +10,7 @@ Every game on your PC, from Steam to your emulators, in one controller-first fro
 
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%7C%2011-0b0b10?style=flat-square&logo=windows)
 ![Controller first](https://img.shields.io/badge/Controller-first-0b0b10?style=flat-square&logo=xbox)
-![English · Deutsch](https://img.shields.io/badge/UI-English%20%C2%B7%20Deutsch-0b0b10?style=flat-square)
+![English · Deutsch · 简体中文](https://img.shields.io/badge/UI-English%20%C2%B7%20Deutsch%20%C2%B7%20%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-0b0b10?style=flat-square)
 ![Godot 4.5](https://img.shields.io/badge/Godot-4.5-0b0b10?style=flat-square&logo=godotengine)
 ![License GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-0b0b10?style=flat-square)
 

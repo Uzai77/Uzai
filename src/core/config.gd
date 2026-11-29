@@ -151,6 +151,7 @@ const DEFAULTS := {
 		"cookies": "",
 		"cookies_file": "",
 		"subtitles": false,
+		"source": "youtube",       # Videosuche: youtube oder bilibili (src/core/bilibili.gd)
 		"sub_langs": "de,en",
 		"autoplay": true,
 		"hide_shorts": true,

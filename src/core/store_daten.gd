@@ -870,9 +870,9 @@ static func epic_image(el: Dictionary, kinds: Array) -> String:
 	return ""
 
 
-## Sprache für Epics Shop-Adresse: de, en-US …
+## Sprache für Epics Shop-Adresse: de, en-US, zh-CN …
 static func epic_locale(api_locale: String) -> String:
-	return api_locale if api_locale in ["de", "en-US"] else "de"
+	return api_locale if api_locale in ["de", "en-US", "zh-CN"] else "de"
 
 
 ## Ganze Zahl aus JSON: Zahlen kommen dort als Kommazahl an, große Steam-Werte oft als Text.

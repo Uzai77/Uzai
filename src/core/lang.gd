@@ -24,7 +24,7 @@ extends Translation
 const Fremd := preload("res://src/core/fremd.gd")
 
 const DIR := "res://i18n"
-const LANGS := [["de", "Deutsch"], ["en", "English"]]
+const LANGS := [["de", "Deutsch"], ["en", "English"], ["zh", "简体中文"]]
 const CACHE_MAX := 6000
 ## Wie fremde Dienste die eingestellte Sprache nennen. Inhalte (Shop-Texte, Erfolge, Filmangaben,
 ## Spotify-Mixe) kommen so in derselben Sprache wie die Oberfläche. Das Land für Preise und Angebote
@@ -33,19 +33,21 @@ const CACHE_MAX := 6000
 const API := {
 	"de": { "steam": "german", "tmdb": "de-DE", "spotify": "de_DE", "epic": "de", "accept": "de,en;q=0.8", "names": ["deutsch", "german"] },
 	"en": { "steam": "english", "tmdb": "en-US", "spotify": "en_US", "epic": "en-US", "accept": "en,de;q=0.5", "names": ["english", "englisch"] },
+	"zh": { "steam": "schinese", "tmdb": "zh-CN", "spotify": "zh_CN", "epic": "zh-CN",
+		"accept": "zh-CN,zh;q=0.9,en;q=0.6", "names": ["chinese", "schinese", "simplified chinese", "chinesisch"] },
 }
 ## Länder, die die Einstellung „Land“ anbietet (Einstellungen › System): [Kennung, Name]. Jede andere
 ## Kennung aus zwei Buchstaben gilt ebenfalls (von Hand in der Einstellungsdatei).
 const LAENDER := [["DE", "Deutschland"], ["AT", "Österreich"], ["CH", "Schweiz"], ["US", "USA"], ["GB", "Großbritannien"],
 	["CA", "Kanada"], ["AU", "Australien"], ["FR", "Frankreich"], ["ES", "Spanien"], ["IT", "Italien"], ["NL", "Niederlande"],
-	["PL", "Polen"]]
+	["PL", "Polen"], ["CN", "China"]]
 ## Währung je Land (wo sie nicht Euro ist) und ihr Zeichen; unbekannte Währungen stehen mit ihrem Kürzel da.
-const WAEHRUNG := { "US": "USD", "GB": "GBP", "CH": "CHF", "CA": "CAD", "AU": "AUD", "PL": "PLN" }
-const WAEHRUNG_ZEICHEN := { "EUR": "€", "USD": "$", "GBP": "£", "CAD": "CA$", "AUD": "A$", "PLN": "zł" }
+const WAEHRUNG := { "US": "USD", "GB": "GBP", "CH": "CHF", "CA": "CAD", "AU": "AUD", "PL": "PLN", "CN": "CNY" }
+const WAEHRUNG_ZEICHEN := { "EUR": "€", "USD": "$", "GBP": "£", "CAD": "CA$", "AUD": "A$", "PLN": "zł", "CNY": "¥" }
 ## Zeitzone je Land für Dienste, die eine nennen wollen (Hauptstadt bzw. größte Zone).
 const ZEITZONE := { "DE": "Europe/Berlin", "AT": "Europe/Vienna", "CH": "Europe/Zurich", "US": "America/New_York", "GB": "Europe/London",
 	"CA": "America/Toronto", "AU": "Australia/Sydney", "FR": "Europe/Paris", "ES": "Europe/Madrid", "IT": "Europe/Rome",
-	"NL": "Europe/Amsterdam", "PL": "Europe/Warsaw" }
+	"NL": "Europe/Amsterdam", "PL": "Europe/Warsaw", "CN": "Asia/Shanghai" }
 const INFIX_MIN := 10             ## Bruchstücke mitten im Text: so viele Zeichen mindestens
 const WEAK_WORDS := 6             ## Muster %s … %s mit weniger Buchstaben brauchen eine Zahl
 const DEPTH_MAX := 3
@@ -148,8 +150,9 @@ static func own_name() -> String:
 ## Land für Preise und Angebote (Steam, Epic) als zwei Großbuchstaben. wahl: die Einstellung
 ## („auto“ oder eine Kennung), sprache: Sprache der Oberfläche („de“, „en_US“), system: was Windows
 ## nennt (OS.get_locale(), etwa „de_AT“ oder „en-GB“). Eine eigene Wahl geht vor. Sonst entscheidet
-## die Sprache: Deutsch heißt Deutschland – außer Windows nennt Österreich oder die Schweiz; jede
-## andere Sprache nimmt das Land, das Windows nennt, und ohne Angabe die USA. Config.land() ruft das.
+## die Sprache: Deutsch heißt Deutschland – außer Windows nennt Österreich oder die Schweiz; Chinesisch
+## heißt China – außer Windows nennt Taiwan, Hongkong, Macau oder Singapur; jede andere Sprache nimmt
+## das Land, das Windows nennt, und ohne Angabe die USA. Config.land() ruft das.
 static func land_fuer(wahl: String, sprache: String, system: String) -> String:
 	var eigen := wahl.strip_edges().to_upper()
 	if _ist_land(eigen):
@@ -157,6 +160,8 @@ static func land_fuer(wahl: String, sprache: String, system: String) -> String:
 	var sys := land_aus(system)
 	if sprache.left(2) == "de":
 		return sys if sys in ["AT", "CH"] else "DE"
+	if sprache.left(2) == "zh":
+		return sys if sys in ["TW", "HK", "MO", "SG"] else "CN"
 	return sys if sys != "" else "US"
 
 

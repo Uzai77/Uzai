@@ -37,7 +37,7 @@ static func due(seen: String, current: String, first_run: bool, entries: Diction
 
 ## Punkte aller Fassungen nach seen bis einschließlich current, die neueste Fassung zuerst.
 ## seen leer: nur die Punkte der aktuellen Fassung. [{ version, icon, title, text }] in der Sprache
-## lang („en“, sonst Deutsch).
+## lang („zh“ wenn vorhanden, sonst „en“, sonst Deutsch).
 static func items(entries: Dictionary, seen: String, current: String, lang := "de") -> Array:
 	var versions: Array = entries.keys().filter(func(v: String) -> bool:
 		if compare(v, current) > 0:
@@ -49,7 +49,7 @@ static func items(entries: Dictionary, seen: String, current: String, lang := "d
 		for it in entries[v]:
 			if not (it is Dictionary):
 				continue
-			var t: Variant = it.get("en" if lang == "en" else "de", it.get("de", []))
+			var t: Variant = it.get(lang, it.get("en", it.get("de", [])))
 			if not (t is Array) or (t as Array).size() < 2:
 				continue
 			out.append({ "version": str(v), "icon": str(it.get("icon", "spark")), "title": str(t[0]), "text": str(t[1]) })

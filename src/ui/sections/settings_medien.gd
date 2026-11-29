@@ -98,6 +98,7 @@ func _medien() -> void:
 		[["720", "720p"], ["1080", "1080p"], ["1440", "1440p"], ["2160", "4K"]])
 	_toggle("youtube.autoplay", "Automatisch weiter", "")
 	_toggle("youtube.subtitles", "Untertitel", "Im Video schaltet X sie um.")
+	_choice("youtube.source", "Videoquelle", "Suche und Empfehlungen kommen von hier.", [["youtube", "YouTube"], ["bilibili", "Bilibili"]])
 	_toggle("youtube.hide_shorts", "Shorts ausblenden", "Dann nur im Reiter „Shorts“.")
 	_toggle("youtube.shorts_tab", "Reiter „Shorts“", "")
 	var cats: Array = Config.get_value("youtube.sponsorblock", [])
@@ -107,7 +108,7 @@ func _medien() -> void:
 	_head("Filme und Serien")
 	_choice("movies.quality", "Qualität der Streams", "", [["auto", "Beste"], ["2160", "4K"], ["1080", "1080p"], ["720", "720p"]])
 	_choice("movies.lang_first", "Sprache zuerst", "Quellen in dieser Sprache stehen oben.", [["auto", "Wie die Oberfläche"], ["de", "Deutsch"],
-		["en", "Englisch"], ["fr", "Französisch"], ["es", "Spanisch"], ["it", "Italienisch"], ["tr", "Türkisch"], ["aus", "Egal"]])
+		["en", "Englisch"], ["fr", "Französisch"], ["es", "Spanisch"], ["it", "Italienisch"], ["tr", "Türkisch"], ["zh", "Chinesisch"], ["aus", "Egal"]])
 	_toggle_def("movies.autoplay_next", "Nächste Folge automatisch", "", true)
 	_toggle_def("movies.no_p2p", "Kein P2P", "Torrent-Quellen ausblenden.", true)
 	_action("Filme-Quellen", "Addons und eigene Medienserver wie Plex oder Jellyfin.",
